@@ -47,7 +47,12 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #DCE7E1;border-ra
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#14261D;color:#fff;padding:11px 18px;border-radius:14px;font-size:13px;display:none;z-index:9;width:max-content;max-width:90vw}
 .kotak{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kotak button{border:1px solid #E3EEE8;border-radius:18px;background:#fff;padding:14px 4px;font:600 11px Poppins,sans-serif;color:inherit;cursor:pointer}.kotak i{display:flex;width:48px;height:48px;margin:0 auto 8px;border-radius:16px;color:#fff;align-items:center;justify-content:center}
 @media(min-width:800px){nav{display:none}.kotak{grid-template-columns:repeat(5,1fr)}}
-@media print{header,nav,.noprint,.demo{display:none!important}#hal:not(:empty){margin:0}.card{box-shadow:none}}
+#popup{position:fixed;inset:0;background:#0008;z-index:8;display:flex;align-items:center;justify-content:center;padding:22px}#popup[hidden]{display:none}
+#popup .card{width:100%;max-width:380px;max-height:85vh;overflow:auto;text-align:center;display:flex;flex-direction:column;gap:10px}#popup i{display:flex;width:56px;height:56px;margin:0 auto;border-radius:18px;background:#3D7BD9;color:#fff;align-items:center;justify-content:center;flex:none}
+#popup p{font-size:13px;white-space:pre-line;overflow-wrap:anywhere}#popup h2{font-size:18px}#popup small{color:#7D8B84;font-size:11px}
+.rek{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEF3F0}.rek:last-child{border:0}.rek>div{flex:1;min-width:0}.rek b{display:block;font-size:17px;overflow-wrap:anywhere}.rek small{display:block;font-size:11px;color:#7D8B84}.rek .btn{flex:none;padding:9px 14px;font-size:12px}
+.lb{width:72px;height:44px;flex:none;object-fit:contain;border:1px solid #E3EEE8;border-radius:10px;background:#fff}span.lb{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#00733A;text-align:center;overflow:hidden}
+@media print{#popup,header,nav,.noprint,.demo{display:none!important}#hal:not(:empty){margin:0}.card{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -56,6 +61,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #DCE7E1;border-ra
 <main id="beranda"></main>
 <section id="hal"></section>
 <nav id="nav"></nav>
+<div id="popup" hidden role="dialog" aria-modal="true"><div class="card"></div></div>
 <div id="toast"></div>
 <script>
 // ===== PENGATURAN =====
@@ -65,7 +71,7 @@ const CONFIG = {
   IURAN: 5000               // iuran bulanan per KK
 };
 // ======================
-const IC = {"foto": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.5\"/><path d=\"M4 18l5-5 4 4 3-3 4 4\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z\"/>", "in": "<path d=\"M12 4v12m-5-5 5 5 5-5M5 20h14\"/>", "out": "<path d=\"M12 16V4m-5 5 5-5 5 5M5 20h14\"/>", "iur": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 11h18M7 15h4\"/>", "warga": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.5.8 3.5 3 3.5 6\"/>", "lap": "<path d=\"M6 3h9l4 4v14H6zM9 12h7M9 16h7\"/>", "info": "<path d=\"M4 10v4l12 5V5zM19 9a4 4 0 010 6M7 15v5h3v-4\"/>", "wa": "<path d=\"M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-4-1z\"/>", "adm": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 018 0v3\"/>", "home": "<path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/>", "bell": "<path d=\"M6 10a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>"};
+const IC = {"dompet": "<path d=\"M4 7h15a1 1 0 011 1v11H4a1 1 0 01-1-1V6a2 2 0 012-2h12v3\"/><path d=\"M16 13h1\"/>", "foto": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><circle cx=\"9\" cy=\"10\" r=\"1.5\"/><path d=\"M4 18l5-5 4 4 3-3 4 4\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6-4.5-4.2 6.1-.8z\"/>", "in": "<path d=\"M12 4v12m-5-5 5 5 5-5M5 20h14\"/>", "out": "<path d=\"M12 16V4m-5 5 5-5 5 5M5 20h14\"/>", "iur": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M3 11h18M7 15h4\"/>", "warga": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2.5.8 3.5 3 3.5 6\"/>", "lap": "<path d=\"M6 3h9l4 4v14H6zM9 12h7M9 16h7\"/>", "info": "<path d=\"M4 10v4l12 5V5zM19 9a4 4 0 010 6M7 15v5h3v-4\"/>", "wa": "<path d=\"M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-4-1z\"/>", "adm": "<rect x=\"5\" y=\"10\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 10V7a4 4 0 018 0v3\"/>", "home": "<path d=\"M4 11l8-7 8 7v9h-5v-6H9v6H4z\"/>", "bell": "<path d=\"M6 10a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>"};
 const svg = k => `<svg viewBox="0 0 24 24">${IC[k]}</svg>`;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -79,7 +85,7 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 
 const BAWAAN = {nama: CONFIG.NAMA, slogan: "Transparan, Rapi, Gotong Royong", iuran: CONFIG.IURAN, logo: "logo.png", sampul: "sampul.jpg"};
 let edit = null, sub = "";
-let DB = {transaksi:[], warga:[], info:[], pengaturan:{}}, PIN = "", halaman = "beranda", filter = bulanIni(), status = "memuat";
+let DB = {transaksi:[], warga:[], info:[], rekening:[], pengaturan:{}}, PIN = "", halaman = "beranda", filter = bulanIni(), status = "memuat";
 
 const atur = k => (DB.pengaturan || {})[k] || BAWAAN[k];
 
@@ -123,6 +129,7 @@ async function kirim(action, data, pin = PIN) {
       simpan(DB.transaksi);
     } else if (action === "warga") { data.aktif = "ya"; simpan(DB.warga); }
     else if (action === "info") simpan(DB.info);
+    else if (action === "rekening") simpan(DB.rekening ||= []);
     else if (action === "pengaturan") DB.pengaturan = {...DB.pengaturan, ...data};
     else if (action === "pin") throw new Error("Ganti PIN aktif setelah tersambung ke Google");
     else if (action === "hapus") {
@@ -150,7 +157,7 @@ const baris = list => list.length ? urut(list).map(t => {
   return `<div class="t"><i class="${k}">${svg(k)}</i><div><b>${esc(t.keterangan || t.kategori)}</b><small>${tgl(t.tanggal)} • ${esc(t.kategori)}</small></div><em class="${k}">${m?"+":"-"}${rp(t.jumlah)}</em>${hapusBtn("Transaksi", t.id)}</div>`;
 }).join("") : `<p class="empty">Belum ada transaksi.</p>`;
 
-const MENU = [["in","Pemasukan","#00A651","masuk"],["out","Pengeluaran","#E5484D","keluar"],["iur","Iuran","#00AED6","iuran"],["warga","Warga","#8B5CF6","warga"],["lap","Laporan","#F28C28","laporan"],["info","Info RW","#3D7BD9","info"],["wa","Bagikan","#12B45F","bagikan"],["adm","Admin","#475569","admin"]];
+const MENU = [["in","Pemasukan","#00A651","masuk"],["out","Pengeluaran","#E5484D","keluar"],["iur","Iuran","#00AED6","iuran"],["warga","Warga","#8B5CF6","warga"],["lap","Laporan","#F28C28","laporan"],["info","Info RW","#3D7BD9","info"],["dompet","Pembayaran","#12B45F","bayar"],["adm","Admin","#475569","admin"]];
 
 function beranda() {
   const tr = DB.transaksi, b = bulanIni(), bln = tr.filter(t => t.tanggal.startsWith(b));
@@ -161,7 +168,7 @@ function beranda() {
   const maks = Math.max(1, ...enam.flatMap(x => [x.m, x.k]));
   return `<div class="col">
   <div class="card saldo"><span class="pill" style="${selisih<0?"background:#FDE5E6;color:#C62F35":""}">${selisih<0?"▼":"▲"} ${rp(Math.abs(selisih))}</span><small>Saldo Kas RW</small><h1>${rp(saldo)}</h1>
-   <div class="quick">${[["iur","Bayar","iuran"],["in","Pemasukan","masuk"],["out","Keluar","keluar"]].map(q=>`<button data-go="${q[2]}"><i>${svg(q[0])}</i>${q[1]}</button>`).join("")}</div></div>
+   <div class="quick">${[["iur","Bayar","bayar"],["in","Pemasukan","masuk"],["out","Keluar","keluar"]].map(q=>`<button data-go="${q[2]}"><i>${svg(q[0])}</i>${q[1]}</button>`).join("")}</div></div>
   <div class="cv"><img class="cover" src="${esc(atur("sampul"))}" alt="Sampul"></div></div>
  <div class="col"><div class="card menu">${MENU.map(m=>`<button class="m" data-go="${m[3]}"><i style="background:${m[2]}">${svg(m[0])}</i>${m[1]}</button>`).join("")}</div>
   <div class="card chart"><h3>Arus Kas 6 Bulan<span>● Masuk <b style="color:#F59E0B">● Keluar</b></span></h3><div class="bars">${enam.map(x=>`<div><span><u title="${rp(x.m)}" style="height:${x.m/maks*100}%"></u><u title="${rp(x.k)}" style="height:${x.k/maks*100}%"></u></span>${namaBulan(x.p,"short")}</div>`).join("")}</div></div></div>
@@ -175,7 +182,26 @@ const judulKartu = (t, isi) => `<div class="card"><h3>${t}</h3>${isi}</div>`;
 const KATEGORI = {masuk:["Donasi","Saldo Awal","Lainnya"], keluar:["Kebersihan","Keamanan","Fasilitas","Sosial","Kegiatan","Lainnya"]};
 const opsiKat = j => KATEGORI[j].map(k => `<option>${k}</option>`).join("");
 
+const BANK = ["BCA","DANA","BRI","BNI","Mandiri","BSI","GoPay","OVO","ShopeePay","Lainnya"];
+const rekening = () => DB.rekening || [];
+const logoBank = x => /^data:image\/(png|jpeg);base64,/.test(x.logo) ? `<img class="lb" src="${esc(x.logo)}" alt="${esc(x.bank)}">` : `<span class="lb">${esc(x.bank)}</span>`;
+
+// saldo awal bulan sudah termasuk transaksi kategori "Saldo Awal" di bulan itu
+function ringkasan(bulan) {
+  const awalList = DB.transaksi.filter(t => t.tanggal.slice(0,7) < bulan || (t.tanggal.startsWith(bulan) && t.kategori === "Saldo Awal"));
+  const l = DB.transaksi.filter(t => t.tanggal.startsWith(bulan) && t.kategori !== "Saldo Awal");
+  const awal = jumlah(awalList,"masuk") - jumlah(awalList,"keluar"), m = jumlah(l,"masuk"), k = jumlah(l,"keluar");
+  return {awal, m, k, akhir: awal + m - k};
+}
+function pesanLaporan(bulan) {
+  const x = ringkasan(bulan);
+  return [`📢 *Laporan ${atur("nama")}*`, `Bulan ${namaBulan(bulan)}`, "",
+    `🏦 Saldo awal: ${rp(x.awal)}`, `⬇️ Pemasukan: ${rp(x.m)}`, `⬆️ Pengeluaran: ${rp(x.k)}`, `💰 *Saldo akhir: ${rp(x.akhir)}*`, "",
+    "Lihat rinciannya:", location.href.split("#")[0]].join("\n");
+}
+
 const HAL = {
+  bayar: () => judulKartu("Pembayaran", rekening().map(x => `<div class="rek">${logoBank(x)}<div><small>${esc(x.bank)}</small><b>${esc(String(x.nomor).trim())}</b><small>a.n. ${esc(x.pemilik)}</small></div><button class="btn alt" data-salin="${esc(String(x.nomor).trim())}">Salin</button></div>`).join("") || `<p class="empty">Belum ada rekening atau e-wallet. Isi lewat menu Admin.</p>`),
   masuk: () => daftar("masuk", "Pemasukan"),
   keluar: () => daftar("keluar", "Pengeluaran"),
   iuran() {
@@ -184,10 +210,9 @@ const HAL = {
   },
   warga: () => judulKartu(`Daftar Warga<span>${wargaAktif().length} KK</span>`, wargaAktif().map(w => `<div class="t"><i class="in">${svg("home")}</i><div><b>${esc(w.nama)}</b><small>${esc(w.rumah)}</small></div>${hapusBtn("Warga", w.id)}</div>`).join("") || `<p class="empty">Belum ada data warga.</p>`),
   laporan() {
-    const sebelum = DB.transaksi.filter(t => t.tanggal.slice(0,7) < filter), l = DB.transaksi.filter(t => t.tanggal.startsWith(filter));
-    const awal = jumlah(sebelum,"masuk") - jumlah(sebelum,"keluar"), m = jumlah(l,"masuk"), k = jumlah(l,"keluar");
-    return pilihBulan() + judulKartu(`Laporan ${namaBulan(filter)}`, [["Saldo awal bulan",awal],["Pemasukan",m],["Pengeluaran",k],["Saldo akhir bulan",awal+m-k]].map(x=>`<div class="t">${x[0]}<em>${rp(x[1])}</em></div>`).join("")) +
-      `<div class="row noprint"><button class="btn alt" id="csv">Unduh Excel (CSV)</button><button class="btn" onclick="print()">Cetak / PDF</button></div>` + judulKartu("Rincian", baris(l));
+    const l = DB.transaksi.filter(t => t.tanggal.startsWith(filter)), x = ringkasan(filter);
+    return pilihBulan() + judulKartu(`Laporan ${namaBulan(filter)}`, [["Saldo awal bulan",x.awal],["Pemasukan",x.m],["Pengeluaran",x.k],["Saldo akhir bulan",x.akhir]].map(y=>`<div class="t">${y[0]}<em>${rp(y[1])}</em></div>`).join("")) +
+      `<button class="btn noprint" id="kirimWA">Kirim Laporan ke WhatsApp</button><div class="row noprint"><button class="btn alt" id="csv">Unduh Excel (CSV)</button><button class="btn alt" onclick="print()">Cetak / PDF</button></div>` + judulKartu("Rincian", baris(l));
   },
   info: () => judulKartu("Info RW", urut(DB.info).map(i => `<div class="t"><i class="in">${svg("info")}</i><div><b>${esc(i.judul)}</b><small>${tgl(i.tanggal)}</small>${esc(i.isi)}</div>${hapusBtn("Info", i.id)}</div>`).join("") || `<p class="empty">Belum ada pengumuman.</p>`),
   admin() {
@@ -197,7 +222,7 @@ const HAL = {
       + `<button class="btn alt" id="keluarAdmin">Keluar dari Admin</button>`;
   }
 };
-const KOTAK = [["iuran","iur","Catat Iuran","#00AED6"],["masuk","in","Pemasukan","#00A651"],["keluar","out","Pengeluaran","#E5484D"],["transaksi","lap","Edit Transaksi","#F28C28"],["warga","warga","Data Warga","#8B5CF6"],["info","info","Pengumuman","#3D7BD9"],["identitas","home","Nama & Iuran","#0F9D8A"],["logo","star","Ganti Logo","#D9468B"],["sampul","foto","Foto Sampul","#B7791F"],["pin","adm","Ganti PIN","#475569"]];
+const KOTAK = [["iuran","iur","Catat Iuran","#00AED6"],["masuk","in","Pemasukan","#00A651"],["keluar","out","Pengeluaran","#E5484D"],["transaksi","lap","Edit Transaksi","#F28C28"],["warga","warga","Data Warga","#8B5CF6"],["info","info","Pengumuman","#3D7BD9"],["identitas","home","Nama & Iuran","#0F9D8A"],["logo","star","Ganti Logo","#D9468B"],["sampul","foto","Foto Sampul","#B7791F"],["rekening","dompet","Rekening","#12B45F"],["pin","adm","Ganti PIN","#475569"]];
 const lama = tabel => DB[tabel].find(x => String(x.id) === edit);
 const idForm = x => x ? `data-id="${esc(x.id)}"` : "";
 const pilih = (v, sekarang) => String(v) === String(sekarang) ? "selected" : "";
@@ -233,6 +258,11 @@ const ADMIN = {
     return judulKartu(i ? "Ubah Pengumuman" : "Buat Pengumuman", `<form data-form="info" ${idForm(i)}><input name="judul" placeholder="Judul" value="${esc(i?.judul)}" required maxlength="100"><textarea name="isi" rows="3" placeholder="Isi pengumuman" maxlength="1000">${esc(i?.isi)}</textarea><button class="btn">Simpan</button>${batal()}</form>`)
       + judulKartu("Daftar Pengumuman", urut(DB.info).map(x => item(x.judul, tgl(x.tanggal), "Info", x.id)).join("") || `<p class="empty">Belum ada pengumuman.</p>`);
   },
+  rekening() {
+    const x = edit && rekening().find(y => String(y.id) === edit);
+    return judulKartu(x ? "Ubah Rekening" : "Tambah Rekening / E-Wallet", `<form data-form="rekening" ${idForm(x)}><label>Bank / E-Wallet<select name="bank">${[...new Set([...BANK, ...(x ? [x.bank] : [])])].map(b => `<option ${pilih(b, x?.bank)}>${esc(b)}</option>`).join("")}</select></label><label>Nama lain (isi jika pilih Lainnya)<input name="lain" maxlength="30"></label><label>Nomor rekening / HP<input name="nomor" inputmode="numeric" value="${esc(String(x?.nomor ?? "").trim())}" required maxlength="30"></label><label>Atas nama<input name="pemilik" value="${esc(x?.pemilik)}" required maxlength="60"></label><label>Logo (cukup sekali untuk tiap bank)<input type="file" name="gambar" accept="image/*"></label><button class="btn">Simpan</button>${batal()}</form>`)
+      + judulKartu("Daftar Rekening", rekening().map(y => item(`${y.bank} - ${String(y.nomor).trim()}`, `a.n. ${y.pemilik}`, "Rekening", y.id)).join("") || `<p class="empty">Belum ada data.</p>`);
+  },
   identitas: () => judulKartu("Nama & Iuran", `<form data-form="pengaturan"><label>Nama RW<input name="nama" value="${esc(atur("nama"))}" required maxlength="40"></label><label>Slogan (dipakai di sampul otomatis)<input name="slogan" value="${esc(atur("slogan"))}" maxlength="60"></label><label>Iuran bulanan per KK (Rp)<input type="number" name="iuran" min="1" value="${esc(atur("iuran"))}" required></label><button class="btn">Simpan</button></form>`),
   logo: () => judulKartu("Ganti Logo", `<form><img src="${esc(atur("logo"))}" alt="Logo" style="width:120px;height:120px;border-radius:26px;margin:auto"><label>Pilih foto (dipotong persegi)<input type="file" accept="image/*" data-foto="logo"></label></form>`),
   sampul: () => judulKartu("Foto Sampul", `<form><img class="cover" src="${esc(atur("sampul"))}" alt="Sampul"><label>Pilih foto (dipotong 1200 x 630)<input type="file" accept="image/*" data-foto="sampul"></label><button type="button" class="btn alt" id="otomatis">Buat sampul dari nama RW</button><button type="button" class="btn alt" id="unduhSampul">Unduh sampul.jpg</button><p class="empty">Sampul di aplikasi langsung berubah. Agar foto pratinjau WhatsApp ikut berubah, unduh sampul.jpg lalu upload ke GitHub menggantikan yang lama.</p></form>`),
@@ -248,6 +278,23 @@ function olahFoto(sumber, w, h, tipe) {
   let q = .86, hasil = c.toDataURL(tipe, q);
   while (tipe === "image/jpeg" && hasil.length > 200000 && q > .4) hasil = c.toDataURL(tipe, q -= .08);
   return hasil;
+}
+// logo utuh (tidak dipotong), diperkecil agar muat di satu sel
+function olahLogo(file) {
+  return new Promise((ok, gagal) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = Object.assign(document.createElement("canvas"), {width:240, height:140}), x = c.getContext("2d");
+      const k = Math.min(240 / img.width, 140 / img.height);
+      x.fillStyle = "#fff"; x.fillRect(0, 0, 240, 140);
+      x.drawImage(img, (240 - img.width * k) / 2, (140 - img.height * k) / 2, img.width * k, img.height * k);
+      let h = c.toDataURL("image/png");
+      if (h.length > 45000) h = c.toDataURL("image/jpeg", .85);
+      URL.revokeObjectURL(img.src); ok(h);
+    };
+    img.onerror = () => gagal(new Error("Logo tidak bisa dibaca, pakai JPG atau PNG"));
+    img.src = URL.createObjectURL(file);
+  });
 }
 function sampulOtomatis() {
   const c = Object.assign(document.createElement("canvas"), {width:1200, height:630}), x = c.getContext("2d");
@@ -288,11 +335,22 @@ function render() {
     $("#beranda").innerHTML = home ? beranda() : "";
     $("#hal").innerHTML = home ? "" : HAL[halaman]();
   }
+  popupInfo();
   $("#nav").innerHTML = [["home","Beranda","beranda"],["lap","Laporan","laporan"],["plus","","admin"],["warga","Warga","warga"],["adm","Admin","admin"]]
     .map(n => `<button data-go="${n[2]}" aria-label="${n[1]||"Tambah"}" class="${!n[1]?"fab":halaman===n[2]?"on":""}" style="display:flex;flex-direction:column;align-items:center">${svg(n[0])}<span>${n[1]}</span></button>`).join("");
 }
+// pengumuman terbaru: sekali sehari (info baru tetap muncul)
+let ditutup = "";
+function popupInfo() {
+  const p = $("#popup"), i = urut([...(DB.info || [])].reverse())[0];
+  const tanda = i ? `${hariIni()}|${i.id}` : "";
+  let lalu = ditutup; try { lalu = localStorage.getItem("kasrt-info-tutup") || ditutup; } catch {}
+  p.hidden = !(status === "ok" && halaman === "beranda" && i && lalu !== tanda);
+  if (p.hidden) return;
+  p.dataset.tanda = tanda;
+  p.firstElementChild.innerHTML = `<i>${svg("info")}</i><small>Info ${esc(tgl(i.tanggal))}</small><h2>${esc(i.judul)}</h2><p>${esc(i.isi)}</p><button class="btn" id="tutupInfo">Tutup</button><button class="link" id="semuaInfo">Lihat semua info</button>`;
+}
 function buka(h) {
-  if (h === "bagikan") return window.open("https://wa.me/?text=" + encodeURIComponent(`Laporan ${atur("nama")}: ${location.href.split("#")[0]}`), "_blank");
   location.hash = h;
 }
 function dariHash() { const [h, a] = location.hash.slice(1).split("/"); halaman = HAL[h] ? h : "beranda"; sub = a || ""; edit = null; render(); scrollTo(0,0); }
@@ -307,6 +365,17 @@ document.addEventListener("click", async e => {
   else if (e.target.id === "otomatis") await simpanFoto({sampul: sampulOtomatis()});
   else if (e.target.id === "unduhSampul") { const img = new Image(); img.onload = () => { try { const a = document.createElement("a"); a.href = olahFoto(img, 1200, 630, "image/jpeg"); a.download = "sampul.jpg"; a.click(); } catch { toast("Buka lewat alamat web untuk mengunduh"); } }; img.src = atur("sampul"); }
   else if (e.target.closest("#bel")) buka("info");
+  else if (e.target.id === "kirimWA") window.open("https://wa.me/?text=" + encodeURIComponent(pesanLaporan(filter)), "_blank");
+  else if (e.target.closest("[data-salin]")) {
+    const no = e.target.closest("[data-salin]").dataset.salin;
+    try { await navigator.clipboard.writeText(no); toast("Nomor disalin ✔"); } catch { toast("Tidak bisa menyalin, catat: " + no); }
+  }
+  else if (["tutupInfo","popup","semuaInfo"].includes(e.target.id)) {
+    ditutup = $("#popup").dataset.tanda;
+    try { localStorage.setItem("kasrt-info-tutup", ditutup); } catch {}
+    $("#popup").hidden = true;
+    if (e.target.id === "semuaInfo") buka("info");
+  }
   else if (e.target.closest(".top img")) buka("beranda");
   else if (h) {
     if (!confirm("Hapus data ini?")) return;
@@ -349,6 +418,12 @@ document.addEventListener("submit", async e => {
       if (jenis === "iuran") {
         const w = DB.warga.find(x => String(x.id) === d.warga_id);
         Object.assign(d, {jenis:"masuk", kategori:"Iuran", keterangan:`Iuran ${namaBulan(d.periode)} - ${w.nama}`});
+      }
+      if (jenis === "rekening") {
+        if (d.bank === "Lainnya" && d.lain.trim()) d.bank = d.lain.trim();
+        const sama = rekening().find(x => String(x.id) === d.id && x.bank === d.bank && x.logo) || rekening().find(x => x.bank === d.bank && x.logo);
+        d.logo = d.gambar && d.gambar.size ? await olahLogo(d.gambar) : sama ? sama.logo : "";
+        delete d.gambar; delete d.lain;
       }
       if (d.jumlah) d.jumlah = Number(d.jumlah);
       if (jenis === "info") d.tanggal = DB.info.find(x => String(x.id) === d.id)?.tanggal || hariIni();
