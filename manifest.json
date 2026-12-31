@@ -1,0 +1,29 @@
+{
+ "name": "Kas Kp.Gardu RW 006",
+ "short_name": "Kas Gardu",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#00A651",
+ "theme_color": "#00A651",
+ "icons": [
+  {
+   "src": "ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "logo.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
