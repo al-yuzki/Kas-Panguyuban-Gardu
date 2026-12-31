@@ -87,6 +87,17 @@ const hariIni = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d
 const bulanIni = () => hariIni().slice(0, 7);
 const tgl = s => new Date(s + "T00:00").toLocaleDateString("id-ID", {day:"numeric", month:"short", year:"numeric"});
 const namaBulan = (p, f="long") => new Date(p + "-01T00:00").toLocaleDateString("id-ID", {month:f, ...(f==="long" && {year:"numeric"})});
+const angka = s => Number(String(s ?? "").replace(/\D/g, ""));             // "100.000" -> 100000
+const ribuan = s => angka(s) ? angka(s).toLocaleString("id-ID") : "";      // 100000 -> "100.000"
+// titik ribuan otomatis saat mengetik, posisi kursor tetap
+document.addEventListener("input", e => {
+  const el = e.target; if (!el.matches("[data-rp]")) return;
+  let kanan = el.value.slice(el.selectionEnd).replace(/\D/g, "").length;    // jumlah angka di kanan kursor
+  el.value = ribuan(el.value.slice(0, 15));
+  let i = el.value.length;
+  while (i > 0 && kanan > 0) if (/\d/.test(el.value[--i])) kanan--;
+  el.setSelectionRange(i, i);
+});
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const BAWAAN = {nama: CONFIG.NAMA, slogan: "Transparan, Rapi, Gotong Royong", iuran: CONFIG.IURAN, logo: "logo.png", sampul: "sampul.jpg"};
@@ -236,11 +247,11 @@ const batal = () => edit ? `<button type="button" class="btn alt" id="batal">Bat
 
 function formIuran(t) {
   const w = wargaAktif(); if (t && !w.some(x => String(x.id) === String(t.warga_id))) w.push(DB.warga.find(x => String(x.id) === String(t.warga_id)));
-  return judulKartu(t ? "Ubah Iuran" : "Catat Iuran Warga", `<form data-form="iuran" ${idForm(t)}><label>Warga<select name="warga_id" required>${w.map(x => `<option value="${esc(x.id)}" ${pilih(x.id, t?.warga_id)}>${esc(x.rumah)} - ${esc(x.nama)}</option>`).join("")}</select></label><label>Untuk bulan<input type="month" name="periode" value="${esc(t?.periode || bulanIni())}" required></label><label>Tanggal bayar<input type="date" name="tanggal" value="${esc(t?.tanggal || hariIni())}" required></label><label>Jumlah<input type="number" name="jumlah" min="1" value="${esc(t?.jumlah || atur("iuran"))}" required></label><button class="btn">Simpan Iuran</button>${batal()}</form>`);
+  return judulKartu(t ? "Ubah Iuran" : "Catat Iuran Warga", `<form data-form="iuran" ${idForm(t)}><label>Warga<select name="warga_id" required>${w.map(x => `<option value="${esc(x.id)}" ${pilih(x.id, t?.warga_id)}>${esc(x.rumah)} - ${esc(x.nama)}</option>`).join("")}</select></label><label>Untuk bulan<input type="month" name="periode" value="${esc(t?.periode || bulanIni())}" required></label><label>Tanggal bayar<input type="date" name="tanggal" value="${esc(t?.tanggal || hariIni())}" required></label><label>Jumlah<input name="jumlah" data-rp inputmode="numeric" autocomplete="off" value="${ribuan(t?.jumlah || atur("iuran"))}" required></label><button class="btn">Simpan Iuran</button>${batal()}</form>`);
 }
 function formTrx(jenis, t) {
   const kat = [...new Set([...KATEGORI[jenis], ...(t ? [t.kategori] : [])])];
-  return judulKartu(`${t ? "Ubah" : "Tambah"} ${jenis === "masuk" ? "Pemasukan" : "Pengeluaran"}`, `<form data-form="transaksi" ${idForm(t)}><input type="hidden" name="jenis" value="${jenis}"><label>Kategori<select name="kategori">${kat.map(k => `<option ${pilih(k, t?.kategori)}>${esc(k)}</option>`).join("")}</select></label><label>Tanggal<input type="date" name="tanggal" value="${esc(t?.tanggal || hariIni())}" required></label><label>Keterangan<input name="keterangan" value="${esc(t?.keterangan)}" required maxlength="200"></label><label>Jumlah (Rp)<input type="number" name="jumlah" min="1" value="${esc(t?.jumlah)}" inputmode="numeric" required></label><button class="btn">Simpan</button>${batal()}</form>`);
+  return judulKartu(`${t ? "Ubah" : "Tambah"} ${jenis === "masuk" ? "Pemasukan" : "Pengeluaran"}`, `<form data-form="transaksi" ${idForm(t)}><input type="hidden" name="jenis" value="${jenis}"><label>Kategori<select name="kategori">${kat.map(k => `<option ${pilih(k, t?.kategori)}>${esc(k)}</option>`).join("")}</select></label><label>Tanggal<input type="date" name="tanggal" value="${esc(t?.tanggal || hariIni())}" required></label><label>Keterangan<input name="keterangan" value="${esc(t?.keterangan)}" required maxlength="200"></label><label>Jumlah (Rp)<input name="jumlah" data-rp inputmode="numeric" autocomplete="off" value="${ribuan(t?.jumlah)}" required></label><button class="btn">Simpan</button>${batal()}</form>`);
 }
 const item = (judul, ket, tabel, id) => `<div class="t"><div><b>${esc(judul)}</b><small>${esc(ket)}</small></div><span style="margin-left:auto;white-space:nowrap">${ubahBtn(id)}${hapusBtn(tabel, id)}</span></div>`;
 
@@ -269,7 +280,7 @@ const ADMIN = {
     return judulKartu(x ? "Ubah Rekening" : "Tambah Rekening / E-Wallet", `<form data-form="rekening" ${idForm(x)}><label>Bank / E-Wallet<select name="bank">${[...new Set([...BANK, ...(x ? [x.bank] : [])])].map(b => `<option ${pilih(b, x?.bank)}>${esc(b)}</option>`).join("")}</select></label><label>Nama lain (isi jika pilih Lainnya)<input name="lain" maxlength="30"></label><label>Nomor rekening / HP<input name="nomor" inputmode="numeric" value="${esc(String(x?.nomor ?? "").trim())}" required maxlength="30"></label><label>Atas nama<input name="pemilik" value="${esc(x?.pemilik)}" required maxlength="60"></label><label>Logo (cukup sekali untuk tiap bank)<input type="file" name="gambar" accept="image/*"></label><button class="btn">Simpan</button>${batal()}</form>`)
       + judulKartu("Daftar Rekening", rekening().map(y => item(`${y.bank} - ${String(y.nomor).trim()}`, `a.n. ${y.pemilik}`, "Rekening", y.id)).join("") || `<p class="empty">Belum ada data.</p>`);
   },
-  identitas: () => judulKartu("Nama & Iuran", `<form data-form="pengaturan"><label>Nama RW<input name="nama" value="${esc(atur("nama"))}" required maxlength="40"></label><label>Slogan (dipakai di sampul otomatis)<input name="slogan" value="${esc(atur("slogan"))}" maxlength="60"></label><label>Iuran bulanan per KK (Rp)<input type="number" name="iuran" min="1" value="${esc(atur("iuran"))}" required></label><button class="btn">Simpan</button></form>`),
+  identitas: () => judulKartu("Nama & Iuran", `<form data-form="pengaturan"><label>Nama RW<input name="nama" value="${esc(atur("nama"))}" required maxlength="40"></label><label>Slogan (dipakai di sampul otomatis)<input name="slogan" value="${esc(atur("slogan"))}" maxlength="60"></label><label>Iuran bulanan per KK (Rp)<input name="iuran" data-rp inputmode="numeric" autocomplete="off" value="${ribuan(atur("iuran"))}" required></label><button class="btn">Simpan</button></form>`),
   logo: () => judulKartu("Ganti Logo", `<form><img src="${esc(atur("logo"))}" alt="Logo" style="width:120px;height:120px;border-radius:26px;margin:auto"><label>Pilih foto (dipotong persegi)<input type="file" accept="image/*" data-foto="logo"></label></form>`),
   sampul: () => judulKartu("Foto Sampul", `<form><img class="cover" src="${esc(atur("sampul"))}" alt="Sampul"><label>Pilih foto (dipotong 1200 x 630)<input type="file" accept="image/*" data-foto="sampul"></label><button type="button" class="btn alt" id="otomatis">Buat sampul dari nama RW</button><button type="button" class="btn alt" id="unduhSampul">Unduh sampul.jpg</button><p class="empty">Sampul di aplikasi langsung berubah. Agar foto pratinjau WhatsApp ikut berubah, unduh sampul.jpg lalu upload ke GitHub menggantikan yang lama.</p></form>`),
   pin: () => judulKartu("Ganti PIN", `<form data-form="pin"><input type="password" name="baru" placeholder="PIN baru (minimal 6)" minlength="6" maxlength="30" required autocomplete="new-password"><input type="password" name="ulang" placeholder="Ulangi PIN baru" required autocomplete="new-password"><button class="btn">Simpan PIN</button></form>`)
@@ -436,6 +447,7 @@ document.addEventListener("submit", async e => {
   if (!jenis) return;
   btn.disabled = true;
   try {
+    for (const k of ["jumlah", "iuran"]) if (k in d) { d[k] = angka(d[k]); if (!d[k]) throw new Error("Jumlah harus lebih dari 0"); }
     if (jenis === "login") { await kirim("cek", {}, d.pin); PIN = d.pin; }
     else if (jenis === "pin") {
       if (d.baru !== d.ulang) throw new Error("PIN baru tidak sama");
