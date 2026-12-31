@@ -52,6 +52,11 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #DCE7E1;border-ra
 #popup p{font-size:13px;white-space:pre-line;overflow-wrap:anywhere}#popup h2{font-size:18px}#popup small{color:#7D8B84;font-size:11px}
 .rek{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEF3F0}.rek:last-child{border:0}.rek>div{flex:1;min-width:0}.rek b{display:block;font-size:17px;overflow-wrap:anywhere}.rek small{display:block;font-size:11px;color:#7D8B84}.rek .btn{flex:none;padding:9px 14px;font-size:12px}
 .lb{width:72px;height:44px;flex:none;object-fit:contain;border:1px solid #E3EEE8;border-radius:10px;background:#fff}span.lb{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#00733A;text-align:center;overflow:hidden}
+#bel{position:relative}.angka{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#E5484D;border:2px solid #fff;font-size:10px;line-height:16px;color:#fff;animation:denyut 1s infinite}
+#bel.baru svg{animation:goyang 1.4s infinite;transform-origin:50% 0}
+@keyframes goyang{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(22deg)}20%,40%{transform:rotate(-22deg)}}@keyframes denyut{50%{transform:scale(1.25)}}
+.acara{font-size:12px;line-height:1.9;background:#F3F7F5;border-radius:12px;padding:8px 12px;margin:6px 0}.mundur{display:inline-block;background:#FFC928;color:#5A3D00;font-weight:700;font-size:12px;border-radius:20px;padding:4px 14px;margin-bottom:4px}.mundur.lewat{background:#E6EFEA;color:#6B7B73}
+.pengumuman+.pengumuman{border-top:1px solid #EEF3F0;padding-top:10px}
 @media print{#popup,header,nav,.noprint,.demo{display:none!important}#hal:not(:empty){margin:0}.card{box-shadow:none}}
 </style>
 </head>
@@ -98,7 +103,7 @@ function contoh() {
       {id:"t1",tanggal:d(25),jenis:"masuk",kategori:"Iuran",keterangan:"Iuran - Ibu Sari",jumlah:50000,warga_id:"w2",periode:b},
       {id:"t2",tanggal:d(26),jenis:"keluar",kategori:"Fasilitas",keterangan:"Lampu Jalan Gang 2",jumlah:175000},
       {id:"t3",tanggal:d(28),jenis:"masuk",kategori:"Iuran",keterangan:"Iuran - Bpk. Andi",jumlah:50000,warga_id:"w1",periode:b}],
-    info: [{id:"i1",tanggal:d(20),judul:"Kerja bakti",isi:"Minggu pagi pukul 07.00 di lapangan RW."}]
+    info: [{id:"i1",tanggal:d(20),judul:"Kerja bakti",acara:(x => `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`)(new Date(Date.now() + 5*864e5)),jam:"07:00",tempat:"Lapangan RW",isi:"Bawa sapu dan cangkul."}]
   };
 }
 function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = "none", 3500); }
@@ -214,7 +219,7 @@ const HAL = {
     return pilihBulan() + judulKartu(`Laporan ${namaBulan(filter)}`, [["Saldo awal bulan",x.awal],["Pemasukan",x.m],["Pengeluaran",x.k],["Saldo akhir bulan",x.akhir]].map(y=>`<div class="t">${y[0]}<em>${rp(y[1])}</em></div>`).join("")) +
       `<button class="btn noprint" id="kirimWA">Kirim Laporan ke WhatsApp</button><div class="row noprint"><button class="btn alt" id="csv">Unduh Excel (CSV)</button><button class="btn alt" onclick="print()">Cetak / PDF</button></div>` + judulKartu("Rincian", baris(l));
   },
-  info: () => judulKartu("Info RW", urut(DB.info).map(i => `<div class="t"><i class="in">${svg("info")}</i><div><b>${esc(i.judul)}</b><small>${tgl(i.tanggal)}</small>${esc(i.isi)}</div>${hapusBtn("Info", i.id)}</div>`).join("") || `<p class="empty">Belum ada pengumuman.</p>`),
+  info: () => judulKartu("Info RW", urut(DB.info).map(i => `<div class="t"><i class="in">${svg("info")}</i><div><b>${esc(i.judul)}</b><small>Diumumkan ${tgl(i.tanggal)}</small>${detailAcara(i)}<div style="white-space:pre-line">${esc(i.isi)}</div></div>${hapusBtn("Info", i.id)}</div>`).join("") || `<p class="empty">Belum ada pengumuman.</p>`),
   admin() {
     if (!PIN) return judulKartu("Masuk Admin", `<form data-form="login"><input type="password" name="pin" placeholder="PIN admin" required autocomplete="current-password"><button class="btn">Masuk</button></form>`);
     if (ADMIN[sub]) return ADMIN[sub]();
@@ -255,8 +260,8 @@ const ADMIN = {
   },
   info() {
     const i = edit && lama("info");
-    return judulKartu(i ? "Ubah Pengumuman" : "Buat Pengumuman", `<form data-form="info" ${idForm(i)}><input name="judul" placeholder="Judul" value="${esc(i?.judul)}" required maxlength="100"><textarea name="isi" rows="3" placeholder="Isi pengumuman" maxlength="1000">${esc(i?.isi)}</textarea><button class="btn">Simpan</button>${batal()}</form>`)
-      + judulKartu("Daftar Pengumuman", urut(DB.info).map(x => item(x.judul, tgl(x.tanggal), "Info", x.id)).join("") || `<p class="empty">Belum ada pengumuman.</p>`);
+    return judulKartu(i ? "Ubah Pengumuman" : "Buat Pengumuman", `<form data-form="info" ${idForm(i)}><input name="judul" placeholder="Judul" value="${esc(i?.judul)}" required maxlength="100"><label>Tanggal acara (kosongkan jika bukan acara)<input type="date" name="acara" value="${esc(i?.acara)}"></label><label>Jam<input type="time" name="jam" value="${esc(i?.jam)}"></label><label>Tempat<input name="tempat" value="${esc(i?.tempat)}" maxlength="100"></label><textarea name="isi" rows="3" placeholder="Isi pengumuman" maxlength="1000">${esc(i?.isi)}</textarea><button class="btn">Simpan</button>${batal()}</form>`)
+      + judulKartu("Daftar Pengumuman", urut(DB.info).map(x => item(x.judul, x.acara ? `Acara ${tgl(x.acara)}${masihAktif(x) ? "" : " (selesai)"}` : tgl(x.tanggal), "Info", x.id)).join("") || `<p class="empty">Belum ada pengumuman.</p>`);
   },
   rekening() {
     const x = edit && rekening().find(y => String(y.id) === edit);
@@ -324,7 +329,11 @@ function render() {
   $("#judul").textContent = atur("nama");
   document.title = atur("nama");
   $("#logo").src = atur("logo");
-  $("#bel").innerHTML = svg("bell");
+  if (status === "ok" && halaman === "info") tulis("kasrt-dibaca", infoAktif().map(kunci));
+  const baru = status === "ok" ? belumDibaca().length : 0;
+  $("#bel").innerHTML = svg("bell") + (baru ? `<b class="angka">${baru}</b>` : "");
+  $("#bel").classList.toggle("baru", baru > 0);
+  $("#bel").setAttribute("aria-label", baru ? `${baru} info baru` : "Info RW");
   const home = halaman === "beranda";
   $("#kembali").style.display = home ? "none" : "flex";
   $("#beranda").style.display = home ? "" : "none";
@@ -339,16 +348,37 @@ function render() {
   $("#nav").innerHTML = [["home","Beranda","beranda"],["lap","Laporan","laporan"],["plus","","admin"],["warga","Warga","warga"],["adm","Admin","admin"]]
     .map(n => `<button data-go="${n[2]}" aria-label="${n[1]||"Tambah"}" class="${!n[1]?"fab":halaman===n[2]?"on":""}" style="display:flex;flex-direction:column;align-items:center">${svg(n[0])}<span>${n[1]}</span></button>`).join("");
 }
-// pengumuman terbaru: sekali sehari (info baru tetap muncul)
-let ditutup = "";
+// ===== PENGUMUMAN =====
+const MAKS_POPUP = 10;                 // paling banyak muncul per hari
+const masihAktif = i => !i.acara || i.acara >= hariIni();   // hilang setelah lewat hari H
+const infoAktif = () => urut([...(DB.info || [])].reverse()).filter(masihAktif)
+  .sort((a, b) => String(a.acara || "9999").localeCompare(String(b.acara || "9999")));   // acara terdekat dulu
+const kunci = i => [i.id, i.acara, i.jam, i.tempat].join("|");
+const ingat = {};                      // cadangan kalau penyimpanan browser ditolak
+const baca = k => { try { return JSON.parse(localStorage.getItem(k)) ?? ingat[k]; } catch { return ingat[k]; } };
+const tulis = (k, v) => { ingat[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const belumDibaca = () => { const d = baca("kasrt-dibaca") || []; return infoAktif().filter(i => !d.includes(kunci(i))); };
+
+function hitungMundur(acara) {
+  const n = Math.round((new Date(acara + "T00:00") - new Date(hariIni() + "T00:00")) / 864e5);
+  return n < 0 ? "Sudah lewat" : n === 0 ? "HARI INI" : n === 1 ? "Besok" : `${n} hari lagi`;
+}
+function detailAcara(i) {
+  const hari = i.acara ? new Date(i.acara + "T00:00").toLocaleDateString("id-ID", {weekday:"long", day:"numeric", month:"long", year:"numeric"}) : "";
+  const isi = [hari && `📅 ${hari}`, i.jam && `🕖 Pukul ${esc(i.jam)}`, i.tempat && `📍 ${esc(i.tempat)}`].filter(Boolean).join("<br>");
+  return (isi ? `<div class="acara">${isi}</div>` : "") + (i.acara ? `<span class="mundur ${masihAktif(i) ? "" : "lewat"}">${hitungMundur(i.acara)}</span>` : "");
+}
+let sudahPopup = false;                // sekali tiap link dibuka
 function popupInfo() {
-  const p = $("#popup"), i = urut([...(DB.info || [])].reverse())[0];
-  const tanda = i ? `${hariIni()}|${i.id}` : "";
-  let lalu = ditutup; try { lalu = localStorage.getItem("kasrt-info-tutup") || ditutup; } catch {}
-  p.hidden = !(status === "ok" && halaman === "beranda" && i && lalu !== tanda);
-  if (p.hidden) return;
-  p.dataset.tanda = tanda;
-  p.firstElementChild.innerHTML = `<i>${svg("info")}</i><small>Info ${esc(tgl(i.tanggal))}</small><h2>${esc(i.judul)}</h2><p>${esc(i.isi)}</p><button class="btn" id="tutupInfo">Tutup</button><button class="link" id="semuaInfo">Lihat semua info</button>`;
+  if (sudahPopup || status !== "ok" || halaman !== "beranda") return;
+  sudahPopup = true;
+  const l = infoAktif(); if (!l.length) return;
+  const tanda = l.map(kunci).join(";"), c = baca("kasrt-popup") || {};
+  const n = c.hari === hariIni() && c.tanda === tanda ? c.n : 0;
+  if (n >= MAKS_POPUP) return;
+  tulis("kasrt-popup", {hari: hariIni(), tanda, n: n + 1});
+  $("#popup").firstElementChild.innerHTML = `<i>${svg("info")}</i>` + l.slice(0, 3).map(i => `<div class="pengumuman"><h2>${esc(i.judul)}</h2>${detailAcara(i)}<p>${esc(i.isi)}</p></div>`).join("") + `<button class="btn" id="tutupInfo">Tutup</button><button class="link" id="semuaInfo">Lihat semua info</button>`;
+  $("#popup").hidden = false;
 }
 function buka(h) {
   location.hash = h;
@@ -371,8 +401,6 @@ document.addEventListener("click", async e => {
     try { await navigator.clipboard.writeText(no); toast("Nomor disalin ✔"); } catch { toast("Tidak bisa menyalin, catat: " + no); }
   }
   else if (["tutupInfo","popup","semuaInfo"].includes(e.target.id)) {
-    ditutup = $("#popup").dataset.tanda;
-    try { localStorage.setItem("kasrt-info-tutup", ditutup); } catch {}
     $("#popup").hidden = true;
     if (e.target.id === "semuaInfo") buka("info");
   }
