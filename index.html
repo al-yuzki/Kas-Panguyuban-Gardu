@@ -184,7 +184,7 @@ function beranda() {
   const enam = [5,4,3,2,1,0].map(i => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const p = `${d.getFullYear()}-${pad(d.getMonth()+1)}`, l = tr.filter(t => t.tanggal.startsWith(p) && t.kategori !== "Saldo Awal"); return {p, m:jumlah(l,"masuk"), k:jumlah(l,"keluar")}; });
   const maks = Math.max(1, ...enam.flatMap(x => [x.m, x.k]));
   return `<div class="col">
-  <div class="card saldo"><span class="pill" style="${selisih<0?"background:#FDE5E6;color:#C62F35":""}">${selisih<0?"▼":"▲"} ${rp(Math.abs(selisih))}</span><small>Saldo Kas RW</small><h1>${rp(saldo)}</h1>
+  <div class="card saldo"><span class="pill" style="${selisih<0?"background:#FDE5E6;color:#C62F35":""}">${selisih<0?"▼":"▲"} ${rp(Math.abs(selisih))}</span><small>Saldo Kas Paguyuban</small><h1>${rp(saldo)}</h1>
    <div class="quick">${[["iur","Bayar","bayar"],["in","Pemasukan","masuk"],["out","Keluar","keluar"]].map(q=>`<button data-go="${q[2]}"><i>${svg(q[0])}</i>${q[1]}</button>`).join("")}</div></div>
   <div class="cv"><img class="cover" src="${esc(atur("sampul"))}" alt="Sampul"></div></div>
  <div class="col"><div class="card menu">${MENU.map(m=>`<button class="m" data-go="${m[3]}"><i style="background:${m[2]}">${svg(m[0])}</i>${m[1]}</button>`).join("")}</div>
