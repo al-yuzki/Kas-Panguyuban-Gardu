@@ -63,7 +63,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #DCE7E1;border-ra
 </head>
 <body>
 <div class="demo" id="demo" hidden>Mode contoh: data belum tersambung ke Google Spreadsheet (PIN admin contoh: 1234)</div>
-<header><div class="top"><button class="bell" id="kembali" aria-label="Kembali ke Beranda" style="display:none;margin:0;flex:none;border:0;color:#fff;cursor:pointer"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><img id="logo" src="logo.png" alt="Logo"><div><small id="salam"></small><b id="judul"></b></div><button class="bell" id="bel" aria-label="Info RW" style="border:0;color:#fff;cursor:pointer"></button></div></header>
+<header><div class="top"><button class="bell" id="kembali" aria-label="Kembali ke Beranda" style="display:none;margin:0;flex:none;border:0;color:#fff;cursor:pointer"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><img id="logo" src="logo.png" alt="Logo"><div><small id="salam"></small><b id="judul"></b></div><button class="bell" id="bel" aria-label="Info Paguyuban" style="border:0;color:#fff;cursor:pointer"></button></div></header>
 <main id="beranda"></main>
 <section id="hal"></section>
 <nav id="nav"></nav>
@@ -174,7 +174,7 @@ const baris = list => list.length ? urut(list).map(t => {
   return `<div class="t"><i class="${k}">${svg(k)}</i><div><b>${esc(t.keterangan || t.kategori)}</b><small>${tgl(t.tanggal)} • ${esc(t.kategori)}</small></div><em class="${k}">${m?"+":"-"}${rp(t.jumlah)}</em>${hapusBtn("Transaksi", t.id)}</div>`;
 }).join("") : `<p class="empty">Belum ada transaksi.</p>`;
 
-const MENU = [["in","Pemasukan","#00A651","masuk"],["out","Pengeluaran","#E5484D","keluar"],["iur","Iuran","#00AED6","iuran"],["warga","Warga","#8B5CF6","warga"],["lap","Laporan","#F28C28","laporan"],["info","Info RW","#3D7BD9","info"],["dompet","Pembayaran","#12B45F","bayar"],["adm","Admin","#475569","admin"]];
+const MENU = [["in","Pemasukan","#00A651","masuk"],["out","Pengeluaran","#E5484D","keluar"],["iur","Iuran","#00AED6","iuran"],["warga","Warga","#8B5CF6","warga"],["lap","Laporan","#F28C28","laporan"],["info","Info Paguyuban","#3D7BD9","info"],["dompet","Pembayaran","#12B45F","bayar"],["adm","Admin","#475569","admin"]];
 
 function beranda() {
   const tr = DB.transaksi, b = bulanIni(), bln = tr.filter(t => t.tanggal.startsWith(b));
@@ -231,7 +231,7 @@ const HAL = {
     return pilihBulan() + judulKartu(`Laporan ${namaBulan(filter)}`, [["Saldo awal bulan",x.awal],["Pemasukan",x.m],["Pengeluaran",x.k],["Saldo akhir bulan",x.akhir]].map(y=>`<div class="t">${y[0]}<em>${rp(y[1])}</em></div>`).join("")) +
       `<button class="btn noprint" id="kirimWA">Kirim Laporan ke WhatsApp</button><div class="row noprint"><button class="btn alt" id="csv">Unduh Excel (CSV)</button><button class="btn alt" onclick="print()">Cetak / PDF</button></div>` + judulKartu("Rincian", baris(l));
   },
-  info: () => judulKartu("Info RW", urut(DB.info).map(i => `<div class="t"><i class="in">${svg("info")}</i><div><b>${esc(i.judul)}</b><small>Diumumkan ${tgl(i.tanggal)}</small>${detailAcara(i)}<div style="white-space:pre-line">${esc(i.isi)}</div></div>${hapusBtn("Info", i.id)}</div>`).join("") || `<p class="empty">Belum ada pengumuman.</p>`),
+  info: () => judulKartu("Info Paguyuban", urut(DB.info).map(i => `<div class="t"><i class="in">${svg("info")}</i><div><b>${esc(i.judul)}</b><small>Diumumkan ${tgl(i.tanggal)}</small>${detailAcara(i)}<div style="white-space:pre-line">${esc(i.isi)}</div></div>${hapusBtn("Info", i.id)}</div>`).join("") || `<p class="empty">Belum ada pengumuman.</p>`),
   admin() {
     if (!PIN) return judulKartu("Masuk Admin", `<form data-form="login"><input type="password" name="pin" placeholder="PIN admin" required autocomplete="current-password"><button class="btn">Masuk</button></form>`);
     if (ADMIN[sub]) return ADMIN[sub]();
@@ -345,7 +345,7 @@ function render() {
   const baru = status === "ok" ? belumDibaca().length : 0;
   $("#bel").innerHTML = svg("bell") + (baru ? `<b class="angka">${baru}</b>` : "");
   $("#bel").classList.toggle("baru", baru > 0);
-  $("#bel").setAttribute("aria-label", baru ? `${baru} info baru` : "Info RW");
+  $("#bel").setAttribute("aria-label", baru ? `${baru} info baru` : "Info Paguyuban");
   const home = halaman === "beranda";
   $("#kembali").style.display = home ? "none" : "flex";
   $("#beranda").style.display = home ? "" : "none";
